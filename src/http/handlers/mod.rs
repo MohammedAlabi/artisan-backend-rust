@@ -1,1 +1,10 @@
+pub mod auth;
+pub mod invitations;
+pub mod notifications;
+pub mod profile;
+pub mod project_members;
+pub mod projects;
+pub mod sprint_tasks;
+pub mod sprints;
+pub mod tasks;
 pub mod welcome;
