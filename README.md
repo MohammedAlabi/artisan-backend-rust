@@ -1,38 +1,62 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Artisan Project Manager — Backend (Laravel for Rust)
 
-## About Laravel
+A high-performance, type-safe Project Management REST API rewritten from legacy Laravel PHP into **[Laravel for Rust](https://laravel.com/rust)** (`laravel-rust` 0.7), built on **Tokio** and **Axum**.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## Highlights
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+- **Compile-time safety:** Typed models, typed query columns, typed request validation (`#[laravel::input]`), and explicit authorization policies (`#[policy]`).
+- **Token-based API Authentication:** Built-in Personal Access Tokens (`artisan_` prefix) for SPAs, mobile apps, and external clients.
+- **Zero-dependency local setup:** Configured for SQLite out of the box, with PostgreSQL support included for production.
+- **Complete Frontend Documentation:** Ready-to-use API reference, TypeScript types, and frontend integration guide in `docs/`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Documentation
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+| Document | Description |
+| --- | --- |
+| [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) | Every endpoint, request/response JSON, status codes, and TypeScript interfaces |
+| [`docs/FRONTEND_GUIDE.md`](docs/FRONTEND_GUIDE.md) | Auth flow, typed `fetch` client, error handling, and role-based UI permissions |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Database schema (ERD), folder layout, and Laravel Rust best practices |
 
-## Contributing
+---
 
-We welcome bug reports and feature ideas as [issues](https://github.com/laravel/rust/issues). This repository doesn't accept pull requests from outside contributors. Instead, once the Laravel team approves an issue, an agent makes the change and opens the pull request. To learn what makes a good issue and what happens after you open one, check out the [contribution guide](CONTRIBUTING.md).
+## Quick Start
 
-## Code of Conduct
+### Prerequisites
+- **Rust** `1.99+` (`rustup`)
+- **Laravel CLI** (`irm https://laravel.com/install.ps1 | iex` on Windows, or `curl -fsSL https://laravel.com/install.sh | sh` on macOS/Linux)
+- **Node.js** LTS (for Vite/Inertia if using the web layer)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Setup & Run
 
-## Security Vulnerabilities
+```bash
+# 1. Run database migrations
+laravel migrate
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+# 2. Start the development server
+laravel dev
+```
 
-## License
+The API will be available at `http://localhost:8000/api`.
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Running Tests
+
+```bash
+cargo test
+```
+
+All tests run against an isolated in-memory SQLite database with automatic transaction rollbacks (`refresh_database()`).
+
+---
+
+## Bugs Fixed from the Legacy PHP Project
+
+1. **Broken `sprint_tasks.assigned_to` Foreign Key Mismatch:** The legacy migration constrained `assigned_to` to `project_users.id`, while `SprintTaskController` validated `exists:users,id` and queried `User::find(...)`, causing FK failures and broken `TaskController::index` lookups. **Fixed:** `assigned_to` now consistently references `users.id` with membership validation.
+2. **Missing Authorization on `inviteMember` & `TaskController::store`:** Any authenticated user could invite members or create tasks in any project. **Fixed:** Enforced `ProjectPolicy::manage` (Owner/Manager only).
+3. **Global Data Leak in `SprintTaskController::index`:** Previously returned all sprint tasks across all projects in the database. **Fixed:** Scoped strictly to projects the authenticated user belongs to (with optional `?sprint_id=` filter).
+4. **`NotificationController::index` Crash on Empty State:** `$data` was uninitialized in PHP, causing a runtime crash when a user had zero notifications. **Fixed:** Always returns `{ "data": [] }` cleanly, plus added `mark_read`, `mark_all_read`, and `destroy` endpoints.
+5. **Wrong HTTP Status Codes:** Duplicate invitations returned `404` instead of `409 Conflict`; missing project on sprints returned `302` instead of using a clean RESTful route `GET /api/projects/{project}/sprints`. **Fixed.**
+6. **Missing Cross-Project Validation on Sprint Tasks:** Previously allowed attaching a task from Project A to a sprint in Project B, or assigning a non-member. **Fixed:** Validated that sprint and task belong to the same project and the assignee is an active member.
+7. **Missing Sprint Status Updates:** `SprintController::update` omitted `status` validation. **Fixed:** Supports updating `status` (`active` | `finished`).
+8. **Inconsistent JSON Keys & Response Shapes:** Fixed spaces in JSON keys (`project name` -> `project_name`), typos (`erorrResponse`, `is_readed`), and standardized all responses to `{ "data": ..., "message": ... }`.
