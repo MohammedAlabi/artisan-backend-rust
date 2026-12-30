@@ -28,7 +28,7 @@ async fn invitation_and_notification_lifecycle(app: Application) -> laravel::Res
     .await?;
 
     let invite_res = app
-        .post(&format!("/api/projects/{}/invitations", project.id))
+        .post(format!("/api/projects/{}/invitations", project.id))
         .acting_as(&owner)
         .json(json!({
             "email": invitee.email,
@@ -40,7 +40,7 @@ async fn invitation_and_notification_lifecycle(app: Application) -> laravel::Res
         .as_u64()
         .expect("invitation id");
 
-    app.post(&format!("/api/projects/{}/invitations", project.id))
+    app.post(format!("/api/projects/{}/invitations", project.id))
         .acting_as(&owner)
         .json(json!({
             "email": invitee.email,
@@ -48,7 +48,7 @@ async fn invitation_and_notification_lifecycle(app: Application) -> laravel::Res
         .await
         .assert_status(StatusCode::CONFLICT);
 
-    app.post(&format!("/api/invitations/{invitation_id}/accept"))
+    app.post(format!("/api/invitations/{invitation_id}/accept"))
         .acting_as(&invitee)
         .await
         .assert_ok();
@@ -59,12 +59,12 @@ async fn invitation_and_notification_lifecycle(app: Application) -> laravel::Res
         .as_u64()
         .expect("notification id");
 
-    app.put(&format!("/api/notifications/{notif_id}/read"))
+    app.put(format!("/api/notifications/{notif_id}/read"))
         .acting_as(&invitee)
         .await
         .assert_ok();
 
-    app.delete(&format!("/api/notifications/{notif_id}"))
+    app.delete(format!("/api/notifications/{notif_id}"))
         .acting_as(&invitee)
         .await
         .assert_no_content();

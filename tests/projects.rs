@@ -23,31 +23,31 @@ async fn owner_can_crud_project_and_non_member_is_forbidden(app: Application) ->
         .as_u64()
         .expect("project id");
 
-    app.get(&format!("/api/projects/{project_id}"))
+    app.get(format!("/api/projects/{project_id}"))
         .acting_as(&owner)
         .await
         .assert_ok()
         .assert_json_path("data.name", "Artisan Launch");
 
-    app.get(&format!("/api/projects/{project_id}"))
+    app.get(format!("/api/projects/{project_id}"))
         .acting_as(&outsider)
         .await
         .assert_forbidden();
 
-    app.put(&format!("/api/projects/{project_id}"))
+    app.put(format!("/api/projects/{project_id}"))
         .acting_as(&outsider)
         .json(json!({ "name": "Hacked" }))
         .await
         .assert_forbidden();
 
-    app.put(&format!("/api/projects/{project_id}"))
+    app.put(format!("/api/projects/{project_id}"))
         .acting_as(&owner)
         .json(json!({ "status": "Completed" }))
         .await
         .assert_ok()
         .assert_json_path("data.status", "Completed");
 
-    app.delete(&format!("/api/projects/{project_id}"))
+    app.delete(format!("/api/projects/{project_id}"))
         .acting_as(&owner)
         .await
         .assert_no_content();
@@ -84,14 +84,14 @@ async fn owner_can_update_and_remove_project_members(app: Application) -> larave
     })
     .await?;
 
-    app.put(&format!("/api/projects/{}/members/{}", project.id, membership.id))
+    app.put(format!("/api/projects/{}/members/{}", project.id, membership.id))
         .acting_as(&owner)
         .json(json!({ "role": "Manager" }))
         .await
         .assert_ok()
         .assert_json_path("data.role", "Manager");
 
-    app.delete(&format!("/api/projects/{}/members/{}", project.id, membership.id))
+    app.delete(format!("/api/projects/{}/members/{}", project.id, membership.id))
         .acting_as(&owner)
         .await
         .assert_no_content();

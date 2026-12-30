@@ -54,7 +54,7 @@ async fn sprints_tasks_and_sprint_assignments_enforce_roles_and_consistency(
         .as_u64()
         .expect("sprint id");
 
-    app.get(&format!("/api/projects/{}/sprints", project.id))
+    app.get(format!("/api/projects/{}/sprints", project.id))
         .acting_as(&member)
         .await
         .assert_ok()
@@ -88,7 +88,7 @@ async fn sprints_tasks_and_sprint_assignments_enforce_roles_and_consistency(
         .as_u64()
         .expect("sprint_task id");
 
-    app.put(&format!("/api/sprint-tasks/{sprint_task_id}/status"))
+    app.put(format!("/api/sprint-tasks/{sprint_task_id}/status"))
         .acting_as(&member)
         .json(json!({ "status": "In Progress" }))
         .await

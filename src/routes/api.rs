@@ -13,7 +13,7 @@ pub fn routes(route: &mut Router) {
     route.post("/auth/register", auth::register);
     route.post("/auth/login", auth::login);
 
-    route.middleware(Authenticate::default()).group(|route| {
+    route.middleware(Authenticate).group(|route| {
         route.get("/auth/me", auth::me);
         route.post("/auth/logout", auth::logout);
 

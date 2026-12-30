@@ -56,7 +56,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
         }
     }
 
-    all.sort_by(|a, b| b.id.cmp(&a.id));
+    all.sort_by_key(|a| std::cmp::Reverse(a.id));
 
     Ok(Json(json!({ "data": all })).into_response())
 }
