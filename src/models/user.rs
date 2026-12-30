@@ -12,6 +12,8 @@ pub struct User {
     pub email_verified_at: Option<Timestamp>,
     #[serde(skip)]
     pub password: PasswordHash,
+    #[default]
+    pub avatar_index: i32,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
     pub created_at: Timestamp,
