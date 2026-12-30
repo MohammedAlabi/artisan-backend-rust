@@ -1,6 +1,7 @@
 use laravel::http::{Created, NoContent};
 use laravel::model::{create, update};
 use laravel::prelude::*;
+use laravel::validation::Sometimes;
 use serde_json::json;
 
 use crate::models::{Project, ProjectPolicy, ProjectUser, SprintTask, Task, TaskPolicy, User};
@@ -78,7 +79,7 @@ pub async fn index(
     }
 
     let projects = Project::query()
-        .filter(Project::id.in_list(project_ids))
+        .filter(Project::id.is_in(&project_ids))
         .get()
         .await?;
 
@@ -93,7 +94,7 @@ pub async fn index(
         Vec::new()
     } else {
         Task::query()
-            .filter(Task::id.in_list(assigned_task_ids))
+            .filter(Task::id.is_in(&assigned_task_ids))
             .get()
             .await?
     };

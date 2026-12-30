@@ -40,8 +40,8 @@ pub struct SprintFactory;
 impl SprintFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<Sprint> {
         create!(Sprint {
-            name: fake.sentence(2),
-            description: Some(fake.sentence(8)),
+            name: fake.sentence(),
+            description: Some(fake.sentence()),
             project_id: 1u64,
             status: "active",
         })

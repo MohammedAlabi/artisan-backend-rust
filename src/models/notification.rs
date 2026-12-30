@@ -22,8 +22,8 @@ impl AppNotificationFactory {
         create!(AppNotification {
             user_id: 1u64,
             kind: "info",
-            title: fake.sentence(3),
-            message: fake.sentence(8),
+            title: fake.sentence(),
+            message: fake.sentence(),
         })
     }
 }

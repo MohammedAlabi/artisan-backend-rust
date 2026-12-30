@@ -50,7 +50,7 @@ async fn sprints_tasks_and_sprint_assignments_enforce_roles_and_consistency(
         }))
         .await;
     sprint_res.assert_created();
-    let sprint_id = sprint_res.json::<serde_json::Value>()["data"]["id"]
+    let sprint_id = sprint_res.json()["data"]["id"]
         .as_u64()
         .expect("sprint id");
 
@@ -69,7 +69,7 @@ async fn sprints_tasks_and_sprint_assignments_enforce_roles_and_consistency(
         }))
         .await;
     task_res.assert_created();
-    let task_id = task_res.json::<serde_json::Value>()["data"]["id"]
+    let task_id = task_res.json()["data"]["id"]
         .as_u64()
         .expect("task id");
 
@@ -84,7 +84,7 @@ async fn sprints_tasks_and_sprint_assignments_enforce_roles_and_consistency(
         }))
         .await;
     assignment_res.assert_created();
-    let sprint_task_id = assignment_res.json::<serde_json::Value>()["data"]["id"]
+    let sprint_task_id = assignment_res.json()["data"]["id"]
         .as_u64()
         .expect("sprint_task id");
 

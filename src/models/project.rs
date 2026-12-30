@@ -41,7 +41,7 @@ impl ProjectPolicy {
         ProjectUser::query()
             .filter(ProjectUser::project_id.eq(project.id))
             .filter(ProjectUser::user_id.eq(user.id))
-            .filter(ProjectUser::role.in_list(["Owner", "Manager"]))
+            .filter(ProjectUser::role.is_in(["Owner", "Manager"]))
             .exists()
             .await
     }
@@ -61,8 +61,8 @@ pub struct ProjectFactory;
 impl ProjectFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<Project> {
         create!(Project {
-            name: fake.sentence(3),
-            description: Some(fake.sentence(10)),
+            name: fake.sentence(),
+            description: Some(fake.sentence()),
             status: "Pending",
             owner_id: 1u64,
         })

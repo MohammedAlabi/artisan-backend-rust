@@ -14,7 +14,7 @@ async fn users_can_register_login_and_update_profile(app: Application) -> larave
         .await;
 
     register.assert_created();
-    let token = register.json::<serde_json::Value>()["data"]["token"]
+    let token = register.json()["data"]["token"]
         .as_str()
         .expect("token present")
         .to_string();

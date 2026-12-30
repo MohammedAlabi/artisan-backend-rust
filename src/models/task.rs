@@ -40,9 +40,9 @@ pub struct TaskFactory;
 impl TaskFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<Task> {
         create!(Task {
-            task_name: fake.sentence(3),
+            task_name: fake.sentence(),
             project_id: 1u64,
-            description: Some(fake.sentence(8)),
+            description: Some(fake.sentence()),
             status: "Pending",
         })
     }

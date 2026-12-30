@@ -36,7 +36,7 @@ async fn invitation_and_notification_lifecycle(app: Application) -> laravel::Res
         }))
         .await;
     invite_res.assert_created();
-    let invitation_id = invite_res.json::<serde_json::Value>()["data"]["id"]
+    let invitation_id = invite_res.json()["data"]["id"]
         .as_u64()
         .expect("invitation id");
 
@@ -55,7 +55,7 @@ async fn invitation_and_notification_lifecycle(app: Application) -> laravel::Res
 
     let notifs = app.get("/api/notifications").acting_as(&invitee).await;
     notifs.assert_ok();
-    let notif_id = notifs.json::<serde_json::Value>()["data"][0]["id"]
+    let notif_id = notifs.json()["data"][0]["id"]
         .as_u64()
         .expect("notification id");
 

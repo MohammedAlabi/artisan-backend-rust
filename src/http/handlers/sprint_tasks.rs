@@ -1,6 +1,7 @@
 use laravel::http::{Created, NoContent};
 use laravel::model::{create, update};
 use laravel::prelude::*;
+use laravel::validation::Sometimes;
 use serde_json::json;
 
 use crate::models::{
@@ -80,7 +81,7 @@ pub async fn index(
     }
 
     let sprints = Sprint::query()
-        .filter(Sprint::project_id.in_list(project_ids))
+        .filter(Sprint::project_id.is_in(&project_ids))
         .get()
         .await?;
 
@@ -90,7 +91,7 @@ pub async fn index(
     }
 
     let items = SprintTask::query()
-        .filter(SprintTask::sprint_id.in_list(sprint_ids))
+        .filter(SprintTask::sprint_id.is_in(&sprint_ids))
         .latest(SprintTask::id)
         .get()
         .await?;

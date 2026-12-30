@@ -1,6 +1,7 @@
 use laravel::http::{Created, NoContent};
 use laravel::model::{create, update};
 use laravel::prelude::*;
+use laravel::validation::Sometimes;
 use serde_json::json;
 
 use crate::models::{Project, ProjectPolicy, ProjectUser, Sprint, Task, User};
@@ -44,7 +45,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
 
     if !member_project_ids.is_empty() {
         let joined = Project::query()
-            .filter(Project::id.in_list(member_project_ids))
+            .filter(Project::id.is_in(&member_project_ids))
             .get()
             .await?;
 

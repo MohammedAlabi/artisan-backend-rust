@@ -19,7 +19,7 @@ async fn owner_can_crud_project_and_non_member_is_forbidden(app: Application) ->
         .await;
 
     created.assert_created();
-    let project_id = created.json::<serde_json::Value>()["data"]["id"]
+    let project_id = created.json()["data"]["id"]
         .as_u64()
         .expect("project id");
 

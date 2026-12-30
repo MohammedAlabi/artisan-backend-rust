@@ -27,13 +27,13 @@ pub fn routes(route: &mut Router) {
         route.delete("/projects/{project}", projects::destroy);
 
         route.get("/projects/{project}/members", project_members::index);
-        route.put("/projects/{project}/members/{member}", project_members::update);
-        route.delete("/projects/{project}/members/{member}", project_members::destroy);
+        route.put("/projects/{project}/members/{project_user}", project_members::update);
+        route.delete("/projects/{project}/members/{project_user}", project_members::destroy);
 
         route.post("/projects/{project}/invitations", invitations::store);
         route.get("/invitations", invitations::index);
-        route.post("/invitations/{invitation}/accept", invitations::accept);
-        route.post("/invitations/{invitation}/decline", invitations::decline);
+        route.post("/invitations/{project_invitation}/accept", invitations::accept);
+        route.post("/invitations/{project_invitation}/decline", invitations::decline);
 
         route.get("/projects/{project}/sprints", sprints::index);
         route.post("/sprints", sprints::store);
@@ -55,8 +55,8 @@ pub fn routes(route: &mut Router) {
         route.delete("/sprint-tasks/{sprint_task}", sprint_tasks::destroy);
 
         route.get("/notifications", notifications::index);
-        route.put("/notifications/{notification}/read", notifications::mark_read);
+        route.put("/notifications/{app_notification}/read", notifications::mark_read);
         route.put("/notifications/read-all", notifications::mark_all_read);
-        route.delete("/notifications/{notification}", notifications::destroy);
+        route.delete("/notifications/{app_notification}", notifications::destroy);
     });
 }

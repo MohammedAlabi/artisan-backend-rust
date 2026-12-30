@@ -64,9 +64,8 @@ pub async fn mark_all_read(Authenticated(user): Authenticated<User>) -> laravel:
         .get()
         .await?;
 
-    let now = laravel::now();
     for mut notification in unread {
-        update!(notification { read_at: Some(now) }).await?;
+        update!(notification { read_at: Some(laravel::now()) }).await?;
     }
 
     Ok(Json(json!({ "message": "All notifications marked as read" })).into_response())

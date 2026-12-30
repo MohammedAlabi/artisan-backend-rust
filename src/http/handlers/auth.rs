@@ -1,4 +1,5 @@
-use laravel::auth::{Auth, Password, PersonalAccessToken};
+use laravel::auth::{Auth, PersonalAccessToken};
+use laravel::hash::Password;
 use laravel::http::{Created, NoContent};
 use laravel::model::create;
 use laravel::prelude::*;
@@ -33,7 +34,7 @@ pub async fn register(Valid(input): Valid<RegisterInput>) -> laravel::Result<Res
     let user = create!(User {
         name: input.name,
         email: input.email,
-        password: input.password.expose_secret(),
+        password: input.password,
         avatar_index: input.avatar_index.unwrap_or(0),
     })
     .await?;
