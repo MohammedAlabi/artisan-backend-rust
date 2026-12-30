@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: artisan_backend_rust_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: artisan_backend_rust
+      POSTGRES_USER: artisan
+      POSTGRES_PASSWORD: artisan_secret
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U artisan -d artisan_backend_rust"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
